@@ -1,0 +1,20 @@
+name: delivery
+fields:
+  task.type:
+    question: Что прогнозировать для отправления?
+    values: [regression, classification]
+  task.target:
+    question: Как определён результат?
+    values: [duration_hours, late]
+  objectives.primary:
+    question: Как сравнить два прогноза?
+    values: [minimize_mae, minimize_rmse, maximize_macro_f1]
+  validation.strategy:
+    question: Должны ли маршруты в валидации отличаться от обучающих?
+    values: [group, random]
+forbid:
+  - {task.type: regression, task.target: late}
+  - {task.type: classification, task.target: duration_hours}
+  - {task.type: regression, objectives.primary: maximize_macro_f1}
+  - {task.type: classification, objectives.primary: minimize_mae}
+  - {task.type: classification, objectives.primary: minimize_rmse}

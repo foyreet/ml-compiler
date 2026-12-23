@@ -1,0 +1,20 @@
+version: "0.2"
+task:
+  type: classification
+  entity: customer
+  target: repeat_purchase
+  label: next_order_within_horizon
+  horizon: 30d
+data:
+  source: orders.csv
+  entity_id: customer_id
+  event_time: order_date
+  observed_through: "2025-06-30"
+validation:
+  strategy: temporal
+  future_data: forbidden
+  cutoff: "2025-04-01"
+  population: new_customers
+objectives:
+  primary: maximize_profit
+  secondary: maximize_recall

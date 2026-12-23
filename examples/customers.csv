@@ -1,0 +1,11 @@
+customer,amount,channel,returns
+a,12,shop,0
+b,18,shop,0
+a,21,web,1
+c,,web,1
+d,32,app,1
+e,24,shop,0
+b,10,web,1
+f,43,web,1
+c,40,shop,1
+d,14,shop,0

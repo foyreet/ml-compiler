@@ -1,0 +1,41 @@
+version: "0.2"
+task:
+  type: classification
+  entity: customer
+  target: repeat_purchase
+  horizon: 30d
+  observation_unit: order
+  include_last_day: true
+  label: next_order_within_horizon
+data:
+  source: orders.csv
+  entity_id: customer_id
+  event_time: order_date
+  observed_through: "2025-06-30"
+  features: [amount, channel]
+  categorical: [channel]
+  available_at_prediction: [amount, channel]
+validation:
+  strategy: temporal
+  population: all_customers
+  future_data: forbidden
+  cutoff: "2025-04-01"
+objectives:
+  primary: maximize_profit
+  secondary: maximize_recall
+  ordering: lexicographic
+  positive_class: "1"
+  profit_definition: "Учебная выплата за прогноз. Клиент не получает предложения."
+  payoff:
+    unit: points
+    outcome_unaffected_by_action: true
+    tp: 5
+    tn: 0
+    fp: -3
+    fn: -2
+constraints:
+  gpu: false
+search:
+  depth: 3
+  budget: 4
+  seed: 42

@@ -1,0 +1,28 @@
+version: "0.1"
+task:
+  type: classification
+  entity: customer
+  target: repeat_purchase
+  horizon: 30d
+  prediction_at: first_observed_order
+  label: next_order_within_horizon
+data:
+  source: orders.csv
+  entity_id: customer_id
+  event_time: order_date
+  observed_through: "2025-06-30"
+  features: [amount, channel]
+  categorical: [channel]
+  available_at_prediction: [amount, channel]
+validation:
+  strategy: temporal
+  future_data: forbidden
+  cutoff: "2025-04-01"
+objectives:
+  primary: maximize_macro_f1
+constraints:
+  gpu: false
+search:
+  depth: 3
+  budget: 4
+  seed: 42

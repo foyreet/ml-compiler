@@ -1,0 +1,2 @@
+objectives.primary: minimize_mae
+validation.strategy: group

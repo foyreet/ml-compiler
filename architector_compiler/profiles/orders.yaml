@@ -1,0 +1,22 @@
+name: orders
+fields:
+  task.prediction_at:
+    question: В какой момент нужно сделать прогноз?
+    values: [first_observed_order, each_order]
+  task.include_last_day:
+    question: Учитывать ли последний день горизонта?
+    values: [true, false]
+  task.label:
+    question: Какое событие даёт положительную метку?
+    values: [next_order_within_horizon, no_order_within_horizon]
+  validation.population:
+    question: На каких клиентах оценивается качество?
+    values: [new_customers, all_customers, returning_customers]
+  task.observation_unit:
+    question: На что приходится один прогноз?
+    values: [customer, order]
+forbid:
+  - {task.prediction_at: first_observed_order, task.observation_unit: order}
+  - {task.prediction_at: each_order, task.observation_unit: customer}
+  - {task.prediction_at: first_observed_order, validation.population: all_customers}
+  - {task.prediction_at: first_observed_order, validation.population: returning_customers}

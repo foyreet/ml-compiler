@@ -4,14 +4,40 @@
 
 Исследовательский прототип для Architector. Цель — синтезировать исполняемые схемы по спецификации из Architector Design. Интеграции с редакторами пока нет.
 
+## Начать с Architector IR
+
+[Профили задач](docs/profiles.md) позволяют описать предметные правила в YAML, найти противоречия и вывести недостающие поля. Для табличной классификации и регрессии есть исполнитель scikit-learn.
+
+[Как меняется разметка у четырёх трактовок](docs/comparison.md) · [Правила уточнения и доказательство минимальности](docs/clarification.md)
+
+[Спецификация и допущения](docs/IR.md) · [Черновик задачи](examples/orders.yaml) · [Исполнимый вариант](examples/first_order.yaml) · [Исследование и доказательство](docs/RESEARCH.md)
+
+Проверено с Python 3.13. Для установки и запуска из корня проекта на macOS или Linux выполните
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m architector_compiler.ir examples/ambiguous.yaml --contrast --markdown
+python -m architector_compiler.ir examples/payoff.yaml --run
+python -m architector_compiler.ir examples/first_order.yaml --check
+python -m architector_compiler.ir examples/first_order.yaml --run
+python -m architector_compiler.profiles profiles/delivery.yaml --ir examples/delivery.yaml --run
+python -m unittest -v
+```
+
+Команда `python -m architector_compiler.ir examples/orders.yaml --check` выдаёт уточняющие вопросы и ожидаемый код 2. Проверка не открывает CSV. Без флагов компилятор строит планы без обучения.
+
+Для повторения эксперимента 003 выполните `python benchmark.py`, затем `python compare.py` и `python audit.py`. При первом запуске загружаются открытые CSV в .data. Скрипты обновляют results.csv и comparison.csv. Замеры времени зависят от машины.
+
 ## Эксперимент 001. Можно ли отсекать недопустимые префиксы?
 
 Гипотеза состоит из двух частей. Поиск должен сохранять точное множество допустимых цепочек. Число полных кандидатов, дошедших до проверки модели, может уменьшиться. Время выполнения и качество обучения измеряются отдельно в будущих экспериментах.
 
-Из корня проекта на Python 3.11+ без внешних зависимостей выполните
+Для первых двух экспериментов на Python 3.11+ без внешних зависимостей выполните
 
 ```sh
-python3 -m unittest -v
+python3 -m unittest test_search test_splits
 python3 experiment.py
 ```
 

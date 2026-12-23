@@ -1,0 +1,25 @@
+name: maintenance
+fields:
+  equipment:
+    question: Где будет применяться прогноз?
+    values: [known_machines, new_machines]
+  validation:
+    question: Как отделять контрольные наблюдения?
+    values: [by_machine, forward_in_time]
+  action:
+    question: Какое решение принимает диспетчер?
+    values: [send_alert, allocate_hours]
+  output:
+    question: Что должен вернуть алгоритм?
+    values: [failure_flag, downtime_hours]
+  metric:
+    question: Как оценивать ошибку?
+    values: [recall, mae, rmse]
+forbid:
+  - {equipment: new_machines, validation: forward_in_time}
+  - {equipment: known_machines, validation: by_machine}
+  - {action: send_alert, output: downtime_hours}
+  - {action: allocate_hours, output: failure_flag}
+  - {output: failure_flag, metric: mae}
+  - {output: failure_flag, metric: rmse}
+  - {output: downtime_hours, metric: recall}

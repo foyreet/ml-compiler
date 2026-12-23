@@ -1,0 +1,11 @@
+{
+  "csv": "customers.csv",
+  "target": "returns",
+  "features": ["amount", "channel"],
+  "categorical": ["channel"],
+  "group": "customer",
+  "metric": "macro_f1",
+  "depth": 3,
+  "budget": 4,
+  "seed": 42
+}

@@ -1,0 +1,249 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "enum": [
+        "0.1",
+        "0.2"
+      ]
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "classification",
+            "regression"
+          ]
+        },
+        "entity": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "horizon": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,4}d$"
+        },
+        "prediction_at": {
+          "enum": [
+            "first_observed_order",
+            "each_order"
+          ]
+        },
+        "label": {
+          "enum": [
+            "next_order_within_horizon",
+            "no_order_within_horizon"
+          ]
+        },
+        "observation_unit": {
+          "enum": [
+            "customer",
+            "order"
+          ]
+        },
+        "include_last_day": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "event_time": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "observed_through": {
+          "type": "string",
+          "format": "date"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "categorical": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "available_at_prediction": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "strategy": {
+          "enum": [
+            "temporal",
+            "group",
+            "random"
+          ]
+        },
+        "future_data": {
+          "const": "forbidden"
+        },
+        "cutoff": {
+          "type": "string",
+          "format": "date"
+        },
+        "population": {
+          "enum": [
+            "new_customers",
+            "all_customers",
+            "returning_customers"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "objectives": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "enum": [
+            "maximize_profit",
+            "maximize_accuracy",
+            "maximize_recall",
+            "maximize_macro_f1",
+            "minimize_mae",
+            "minimize_rmse"
+          ]
+        },
+        "secondary": {
+          "enum": [
+            "maximize_profit",
+            "maximize_accuracy",
+            "maximize_recall",
+            "maximize_macro_f1",
+            "minimize_mae",
+            "minimize_rmse"
+          ]
+        },
+        "profit_definition": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "positive_class": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "ordering": {
+          "const": "lexicographic"
+        },
+        "payoff": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "outcome_unaffected_by_action": {
+              "const": true
+            },
+            "tp": {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            },
+            "fp": {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            },
+            "tn": {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            },
+            "fn": {
+              "type": "integer",
+              "minimum": -1000000000000,
+              "maximum": 1000000000000
+            }
+          },
+          "required": [
+            "unit",
+            "outcome_unaffected_by_action",
+            "tp",
+            "fp",
+            "tn",
+            "fn"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "inference_latency_ms": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "memory_mb": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gpu": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Architector IR 0.1 / 0.2 draft"
+}

@@ -1,0 +1,19 @@
+task:
+  type: classification
+  entity: customer
+  target: repeat_purchase
+  horizon: 30d
+data:
+  source: orders.csv
+  entity_id: customer_id
+  event_time: order_date
+validation:
+  strategy: temporal
+  future_data: forbidden
+objectives:
+  primary: maximize_profit
+  secondary: maximize_recall
+constraints:
+  inference_latency_ms: 50
+  memory_mb: 512
+  gpu: false

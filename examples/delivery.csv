@@ -1,0 +1,9 @@
+route,distance,service,duration_hours,late
+A,55,standard,4,0
+B,140,priority,7,1
+C,212,standard,10,1
+D,25,priority,1,0
+A,51,priority,3,0
+B,135,standard,9,1
+C,204,priority,7,0
+D,23,standard,2,0
