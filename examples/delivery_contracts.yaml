@@ -1,0 +1,17 @@
+version: "0.2"
+task:
+  entity: shipment
+data:
+  source: delivery.csv
+  entity_id: route
+  features: [distance, service]
+  categorical: [service]
+validation:
+  strategy: group
+objectives:
+  primary: minimize_mae
+search:
+  policy: contracts
+  depth: 2
+  budget: 8
+  seed: 42

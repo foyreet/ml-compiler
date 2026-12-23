@@ -18,12 +18,40 @@ def peak(fn):
         tracemalloc.stop()
 
 
+def audit_contracts(names):
+    from architector_compiler.contracts import Ports, compile_contracts
+    for filename in ("contracts.csv", "contracts_real.csv"):
+        with open(filename) as stream:
+            rows = list(csv.DictReader(stream))
+        if filename == "contracts_real.csv":
+            assert len(rows) == len(names) and {r["dataset"] for r in rows} == names
+            assert all(int(r["train"])+int(r["validation"]) <= 300 for r in rows)
+        else:
+            expected = {args for args in product((0,1), repeat=4) if args[0] or not args[2]}
+            fields = ("mixed","numeric_nan","categorical_nan","regression")
+            assert len(rows) == len(expected)
+            assert {tuple(int(r[k]) for k in fields) for r in rows} == expected
+        for row in rows:
+            values = {k:int(v) for k,v in row.items() if k != "dataset"}
+            assert values["depth"] == 2
+            assert values["extra"] == values["missed"] == 0
+            assert 0 <= values["canonical"] <= values["executed"] <= values["typed"] <= values["full"]
+            assert values["executed"] - values["canonical"] == values["restored"]
+            if "mixed" in values:
+                root, states = compile_contracts(Ports(bool(values["mixed"]),bool(values["numeric_nan"])),
+                                                 2, regression=bool(values["regression"]))
+                assert (root.count,states) == (values["executed"],values["states"])
+        print(filename, {k:sum(int(r[k]) for r in rows) for k in
+                         ("full","typed","canonical","executed","restored","missed","extra")})
+
+
 def audit():
     with open("results.csv") as f:
         results = list(csv.DictReader(f))
     with open("comparison.csv") as f:
         runs = list(csv.DictReader(f))
     names = set(SPECS) | {"iris", "wine", "digits", "breast_cancer"}
+    audit_contracts(names)
     methods = ("random", "typed", "grammar", "oracle", "compiled")
     assert {r["dataset"] for r in results} == names and len(results) == len(names)
     expected = set(product(names, range(3), methods))

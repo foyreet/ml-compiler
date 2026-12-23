@@ -85,3 +85,49 @@ def estimator(path, schema, categorical, width):
     if missing or cat or path[-1] not in MODELS + REGRESSORS:
         raise ValueError("incomplete or invalid plan")
     return make_pipeline(*steps, FACTORIES[path[-1]]())
+
+
+def contract_ports(x, categorical):
+    from .contracts import Ports
+    num = [i for i in range(x.shape[1]) if i not in categorical]
+    return Ports(bool(categorical), bool(np.isnan(x[:, num].astype(float)).any()))
+
+
+def port_estimator(path, categorical, width):
+    """Construct a typed pipeline without consulting missingness or search rules.
+
+    sklearn checks numerical compatibility at fit time. Mixed columns must
+    transition through an encoder before any numeric transformation or model.
+    """
+    cat = list(categorical)
+    if len(set(cat)) != len(cat) or not set(cat) <= set(range(width)):
+        raise ValueError("invalid categorical indices")
+    num = [i for i in range(width) if i not in cat]
+    steps = []
+    for op in path[:-1]:
+        if op in ("mode", "mean", "median"):
+            strategy = "most_frequent" if op == "mode" else op
+            fill = SimpleImputer(strategy=strategy, keep_empty_features=True)
+            if cat:
+                steps.append(ColumnTransformer([
+                    ("num", fill, num),
+                    ("cat", SimpleImputer(strategy="most_frequent", keep_empty_features=True), cat)
+                ]))
+                num = list(range(len(num)))
+                cat = list(range(len(num), width))
+            else:
+                steps.append(fill)
+        elif op in ("ordinal", "onehot") and cat:
+            encoder = (OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1,
+                                      encoded_missing_value=-2)
+                       if op == "ordinal" else OneHotEncoder(handle_unknown="ignore", sparse_output=False))
+            steps.append(ColumnTransformer([
+                ("num", FunctionTransformer(floats), num), ("cat", encoder, cat)]))
+            cat = []
+        elif op in ("standard", "minmax", "robust", "maxabs", "l1", "l2", "threshold") and not cat:
+            steps.append(FACTORIES[op]())
+        else:
+            raise ValueError("incompatible transformation port")
+    if cat or path[-1] not in MODELS + REGRESSORS:
+        raise ValueError("incompatible estimator port")
+    return make_pipeline(*steps, FACTORIES[path[-1]]())

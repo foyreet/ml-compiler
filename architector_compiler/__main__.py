@@ -9,7 +9,8 @@ from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error, root_
 from sklearn.model_selection import train_test_split
 
 from .objectives import scores
-from .runtime import describe, estimator
+from .contracts import compile_contracts
+from .runtime import describe, estimator, port_estimator, contract_ports
 from .space import compile_space
 from .splits import Scope, Verdict, assess, partition
 
@@ -85,16 +86,26 @@ def fit_plans(spec, rows, train, valid, execute):
         raise ValueError("training requires at least two classes")
     if binary and (len(set(y)) != 2 or goals["positive_class"] not in set(y[train])):
         raise ValueError("binary objective requires two classes and the declared positive label")
-    schema = describe(x[train], cat)
-    if not schema.missing and describe(x[valid], cat).missing:
-        raise ValueError("validation contains missing values outside the training contract")
-    root, states = compile_space(schema, spec["depth"], regression=regression)
+    policy = spec.get("policy", "canonical")
+    if policy == "contracts":
+        schema = contract_ports(x[train], cat)
+        if not schema.numeric_nan and contract_ports(x[valid], cat).numeric_nan:
+            raise ValueError("unexpected numeric NaN outside training contract")
+        root, states = compile_contracts(schema, spec["depth"], regression=regression)
+    elif policy == "canonical":
+        schema = describe(x[train], cat)
+        if not schema.missing and describe(x[valid], cat).missing:
+            raise ValueError("validation contains missing values outside the training contract")
+        root, states = compile_space(schema, spec["depth"], regression=regression)
+    else:
+        raise ValueError("unknown search policy")
     output = {"schema": vars(schema), "count": root.count, "states": states,
-              "metric": spec["metric"], "plans": []}
+              "metric": spec["metric"], "plans": [], "policy": policy}
     best = None
     for path in root.sample(spec["budget"], seed):
         plan = {"steps": path}
-        model = estimator(path, schema, cat, len(cols))
+        model = (port_estimator(path, cat, len(cols)) if policy == "contracts"
+                 else estimator(path, schema, cat, len(cols)))
         if execute:
             pred = model.fit(x[train], y[train]).predict(x[valid])
             if binary:

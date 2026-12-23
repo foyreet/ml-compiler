@@ -92,7 +92,7 @@ def _check(doc, analysis):
         return issues
 
     for key, num in doc.get("search", {}).items():
-        if type(num) is not int:
+        if key != 'policy' and type(num) is not int:
             add("invalid", "search."+key, "Требуется целое число.")
     task, data, val, goals, limits = (doc.get(k, {}) for k in
                                       ("task", "data", "validation", "objectives", "constraints"))
